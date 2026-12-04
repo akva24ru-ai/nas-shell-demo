@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>NAS Shell 0.11 Preview — DEMO</title>
+<style>
+html{width:100%;max-width:100%;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#e9f1f8;background:#0b111b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;overflow-x:hidden;background:radial-gradient(circle at 85% 0,#193653 0,transparent 36%),#0b111b}
+button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #8bd5ff;outline-offset:3px}
+.layout{display:grid;grid-template-columns:255px minmax(0,1fr);min-height:100vh;width:100%;max-width:100%}
+aside{background:#101c2b;border-right:1px solid #29384b;padding:28px 20px}
+.brand{font-size:25px;font-weight:800;letter-spacing:-.8px;margin-bottom:6px}.brand span{color:#5fc9e8}
+.small{font-size:12px;color:#95a9bf}.badge{display:inline-block;padding:5px 10px;border:1px solid #477487;border-radius:999px;color:#91d8ea;font-size:12px;margin-top:16px}
+nav{margin-top:42px;display:grid;gap:8px}nav button{width:100%;text-align:left;padding:13px 15px;background:transparent;border:1px solid transparent;border-radius:12px;color:#a9bbcc}nav button.active,nav button:hover{background:#1c3347;border-color:#30536b;color:#f5fcff}
+main{padding:44px clamp(20px,5vw,72px);max-width:1250px;width:100%;min-width:0}
+.top{min-width:0}.top>div{min-width:0}h1,.top p{overflow-wrap:anywhere}.top{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+h1{font-size:clamp(27px,4vw,40px);margin:10px 0 10px;letter-spacing:-1.1px}
+p{color:#a7bacd;line-height:1.6}h2{font-size:19px;margin:0 0 18px}
+.notice{padding:14px 18px;background:#2d281a;border:1px solid #8d7233;border-radius:13px;color:#f1dba2;margin:24px 0}
+
+.eyebrow{margin:0 0 7px;color:#7fa6bd;font-size:10px;font-weight:800;letter-spacing:.13em}
+.overview-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:4px 0 16px}
+.overview-heading h2{font-size:26px;margin:0}
+.mode-pill{display:inline-flex;align-items:center;border:1px solid #41677e;border-radius:999px;padding:8px 12px;color:#a8e8f5;font-size:12px;font-weight:750;white-space:nowrap}
+.mode-pill[data-mode="demo"]{border-color:#8d7233;background:#2d281a;color:#f1dba2}
+.mode-pill[data-mode="file-import"]{border-color:#496c99;background:#182a42;color:#bdd8ff}
+.overview-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 16px;border:1px solid #30475e;border-radius:13px;background:#101d2c;color:#aebfd0;font-size:13px}
+.overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:17px}
+.overview-card{min-width:0;min-height:181px;padding:20px;background:linear-gradient(145deg,#17283c,#122033);border:1px solid #2b4058;border-radius:17px;box-shadow:0 10px 24px #050a1130}
+.overview-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;min-width:0}
+.overview-card h3{font-size:16px;line-height:1.35;margin:0}
+.overview-status{display:inline-flex;align-items:center;justify-content:center;max-width:100%;border:1px solid #665c3c;border-radius:999px;padding:5px 9px;background:#2c291e;color:#f3d89b;font-size:10px;line-height:1.2;font-weight:700;text-align:center}
+.overview-status[data-state="current"]{border-color:#2c7b61;background:#123427;color:#9ce8c7}
+.overview-status[data-state="stale"]{border-color:#8d6530;background:#372719;color:#ffd18c}
+.overview-status[data-state="unsupported"]{border-color:#52677b;background:#202e3d;color:#b6c8d9}
+.overview-status[data-state="unavailable"]{border-color:#644b67;background:#2d2233;color:#d8b6e2}
+.overview-value{margin:21px 0 5px;color:#f1f7fc;font-size:clamp(18px,2vw,23px);font-weight:750;line-height:1.35;overflow-wrap:anywhere}
+.overview-value-small{font-size:16px;min-height:43px}
+.overview-detail{margin:0;color:#9fb2c5;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.overview-footer{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:17px 2px 0}
+.overview-footer p{flex:1 1 460px;margin:0;color:#8198ad;font-size:12px}
+.overview-footer button{flex:0 0 auto}
+.overview-actions{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:22px}
+.overview-actions h3{margin:0;font-size:16px}.overview-actions p{margin:6px 0 0;font-size:13px}
+.overview-actions .action{flex:none}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.card{background:#142235;border:1px solid #2b4058;border-radius:18px;padding:24px;box-shadow:0 12px 28px #050a1140}
+.card p{font-size:14px}.metric{font-size:23px;font-weight:700;margin:16px 0 3px}
+.muted{color:#9aadc1}.green{color:#85e5bd}.yellow{color:#ffd18c}
+.action{border:0;border-radius:11px;background:#50b8d7;color:#051722;font-weight:700;padding:12px 18px}
+.secondary{border:1px solid #48627b;background:#21364d;color:#e6f4fa;border-radius:11px;padding:11px 16px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:22px}
+.panel{margin-top:24px}.hidden{display:none}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.step{padding:9px 12px;border-radius:9px;background:#21344a;color:#b5c9d8}.step.current{background:#27667c;color:#fff}
+dl{display:grid;grid-template-columns:minmax(130px,220px) 1fr;gap:13px 18px;margin:0}dt{color:#9eb1c6}dd{margin:0;font-weight:600}
+label{display:block;margin:12px 0;color:#c9d9e8}select,input[type=password]{width:100%;max-width:420px;padding:12px;border-radius:10px;background:#1b3045;border:1px solid #4a647c;color:#fff}
+pre{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;background:#091522;border-radius:12px;padding:18px;color:#aee5db}
+footer{margin-top:45px;font-size:12px;color:#8298ad}
+@media(max-width:1100px){.overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){.overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:1fr}aside{padding:16px 20px;border-right:0;border-bottom:1px solid #29384b}nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;margin-top:16px;overflow:visible;gap:8px}nav button{white-space:normal;text-align:center;font-size:14px;padding:12px 8px;min-width:0}.grid{grid-template-columns:1fr}main{padding:24px 18px;min-width:0}.card{min-width:0;padding:18px}.notice{overflow-wrap:anywhere}input[type=file]{width:100%;max-width:100%;font-size:14px}select{max-width:100%;font-size:16px}.row>*{max-width:100%}input[type=password]{width:100%;max-width:100%;font-size:16px}dl{grid-template-columns:1fr;gap:5px}dd{margin-bottom:10px}.overview-card{min-height:165px;padding:17px}.overview-actions{align-items:flex-start;flex-direction:column}.overview-actions .action{width:100%}}
+@media(max-width:620px){.overview-grid{grid-template-columns:1fr}.overview-heading{align-items:flex-start;flex-direction:column}.overview-card{min-height:0}.overview-banner{align-items:flex-start;flex-direction:column}.overview-footer button{width:100%}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+<div class="brand">NAS <span>Shell</span></div><div class="small">Smart NAS Boot &amp; Management</div><div class="badge">0.11 Preview · DEMO</div>
+<nav aria-label="Разделы">
+<button class="active" data-view="home">◈ Обзор</button>
+<button data-view="wizard">▤ Мастер настройки</button>
+<button data-view="hardware">▦ Оборудование</button>
+<button data-view="compat">✓ Совместимость</button>
+<button data-view="report">≡ Отчёт диагностики</button>
+</nav>
+</aside>
+<main>
+<div class="top"><div><div class="small">NAS SHELL 0.11 PREVIEW · РУССКИЙ</div><h1 id="heading">Добро пожаловать в NAS Shell</h1></div><span class="badge">Безопасный демонстрационный режим</span></div>
+<p id="subtitle">Понятная настройка NAS без сложных технических меню.</p>
+<div class="notice" role="status">⚠ DEMO: сведения об оборудовании синтетические, не получены с вашего компьютера и не подтверждают совместимость. Никакие диски, загрузчики и DSM не изменяются.</div>
+<section id="home" class="panel overview" aria-label="Обзор состояния системы">
+<div class="overview-heading">
+  <div><p class="eyebrow">СВОДКА СОСТОЯНИЯ</p><h2>Система</h2></div>
+  <span id="overview-mode" class="mode-pill" data-mode="demo">DEMO · пример</span>
+</div>
+<div class="overview-banner" role="status">
+  <span class="overview-status" id="overview-overall-status" data-state="unconfirmed">Не подтверждено</span>
+  <span id="overview-freshness">Время не подтверждено</span>
+</div>
+<div class="overview-grid">
+  <article class="overview-card">
+    <div class="overview-card-head"><div><p class="eyebrow">ВЫЧИСЛЕНИЯ</p><h3>Процессор</h3></div><span class="overview-status" id="overview-cpu-status" data-state="unconfirmed">Не подтверждено</span></div>
+    <p class="overview-value" id="overview-cpu-value">Не определено</p>
+    <p class="overview-detail">Температура: <span id="overview-cpu-temperature">Не подтверждено</span></p>
+  </article>
+  <article class="overview-card">
+    <div class="overview-card-head"><div><p class="eyebrow">ПАМЯТЬ</p><h3>Оперативная память</h3></div><span class="overview-status" id="overview-ram-status" data-state="unconfirmed">Не подтверждено</span></div>
+    <p class="overview-value" id="overview-ram-value">Не определено</p>
+    <p class="overview-detail" id="overview-ram-detail">Объём из выбранного источника</p>
+  </article>
+  <article class="overview-card">
+    <div class="overview-card-head"><div><p class="eyebrow">ПОДКЛЮЧЕНИЕ</p><h3>Сеть</h3></div><span class="overview-status" id="overview-nic-status" data-state="unconfirmed">Не подтверждено</span></div>
+    <p class="overview-value" id="overview-nic-value">Не определено</p>
+    <p class="overview-detail">MAC- и IP-адреса не отображаются на обзорной панели.</p>
+  </article>
+  <article class="overview-card">
+    <div class="overview-card-head"><div><p class="eyebrow">ХРАНЕНИЕ</p><h3>Накопители</h3></div><span class="overview-status" id="overview-storage-status" data-state="unconfirmed">Не подтверждено</span></div>
+    <p class="overview-value" id="overview-storage-value">Не определено</p>
+    <p class="overview-detail">SMART: <span id="overview-smart-status">Не поддерживается</span></p>
+  </article>
+  <article class="overview-card">
+    <div class="overview-card-head"><div><p class="eyebrow">ПРОВЕРКА</p><h3>Диагностика</h3></div><span class="overview-status" id="overview-diagnostic-status" data-state="unconfirmed">Не подтверждено</span></div>
+    <p class="overview-value overview-value-small" id="overview-diagnostic-value">Диагностика не запускалась</p>
+    <p class="overview-detail">Версия ARC: <span id="overview-arc-version">Не подтверждено</span></p>
+  </article>
+  <article class="overview-card overview-source-card">
+    <div class="overview-card-head"><div><p class="eyebrow">ПРОИСХОЖДЕНИЕ</p><h3>Источник и время</h3></div><span class="overview-status" id="overview-source-status" data-state="unconfirmed">Не подтверждено</span></div>
+    <p class="overview-value overview-value-small" id="overview-source-value">DEMO · пример</p>
+    <p class="overview-detail" id="overview-source-detail">Время не подтверждено</p>
+  </article>
+</div>
+<div class="overview-footer">
+  <p>Панель показывает только данные выбранного DEMO, ручного импорта или локального тестового канала. Неизвестные характеристики не подменяются примерными значениями.</p>
+  <button class="secondary" data-goto="hardware">Источники и импорт отчёта</button>
+</div>
+<div class="overview-actions card">
+  <div><h3>Планирование</h3><p>Демонстрационный мастер не применяет настройки к загрузчику или DSM.</p></div>
+  <button class="action" data-goto="wizard">Открыть мастер →</button>
+</div>
+</section>
+<section id="wizard" class="panel hidden">
+<div class="card"><h2>Мастер подготовки</h2><div class="steps"><span class="step current" id="step1">1 · Сценарий</span><span class="step" id="step2">2 · Проверка</span><span class="step" id="step3">3 · Результат</span></div>
+<div id="wizard1"><label for="scenario">Что вы хотите сделать?</label><select id="scenario"><option value="new">Подготовить новый NAS</option><option value="upgrade">Проверить возможность обновления DSM</option><option value="recover">Подготовить диагностику восстановления</option></select><p>На этом этапе мастер только формирует демонстрационный план.</p></div>
+<div id="wizard2" class="hidden"><p>Проверка совместимости с DSM 7.4: <strong class="yellow">не подтверждена</strong>.</p><p>Автоматическое обнаружение оборудования пока не подключено. Любое обновление действующего NAS запрещено.</p></div>
+<div id="wizard3" class="hidden"><h2>План подготовлен</h2><p id="chosen"></p><p>Следующий этап проекта — интеграция безопасной диагностики и проверенных правил совместимости.</p><button class="secondary" id="exportPlan">Скачать план (JSON)</button></div>
+<div class="row"><button class="secondary" id="back" disabled>Назад</button><button class="action" id="next">Продолжить →</button></div></div>
+</section>
+<section id="hardware" class="panel hidden"><div class="card"><h2>Данные оборудования</h2>
+<div class="notice" id="diagnosticModeStatus" role="status">Режим DEMO. Сетевых запросов нет; показан демонстрационный пример.</div>
+<label for="diagnosticSource">Источник диагностических данных</label><select id="diagnosticSource"><option value="demo" selected>DEMO (по умолчанию)</option><option value="file-import">Ручной импорт JSON</option></select>
+<div class="notice" role="note">Локальный тестовый HTTP LIVE отключён в публичной версии. На GitHub Pages доступны DEMO и ручной импорт JSON.</div>
+<p>Локальный JSON можно загрузить вручную. Этот файл не отправляется серверу.</p>
+<label for="hardwareFile">Импорт отчёта NAS Shell (.json)</label><input id="hardwareFile" type="file" style="max-width:100%;padding:12px;background:#1b3045;border-radius:10px">
+<div class="notice" id="hardwareImportStatus" role="status">⚠ DEMO: реальная диагностика не подключена. Ниже показан пример.</div>
+<div id="hardwareImported" class="hidden"><h2>Загруженные сведения</h2><p id="hardwareReportSource" class="small"></p><dl id="hardwareImportedList"></dl><p class="small">Импорт не подтверждает совместимость с DSM и не разрешает обновление.</p><button class="secondary" id="clearHardware">Вернуться к примеру</button></div>
+<div id="hardwareSample"><h2>DEMO · Эталонная конфигурация (пример)</h2><dl><dt>Процессор</dt><dd>Intel Core i5-12400 · DEMO</dd><dt>Оперативная память</dt><dd>32 ГБ · DEMO</dd><dt>Сетевой адаптер</dt><dd>Realtek RTL8125 · 2.5GbE · DEMO</dd><dt>Профиль модели</dt><dd>DS925+ · DEMO (тестовая цель)</dd><dt>Текущая DSM</dt><dd>7.2.2 · DEMO (исторические данные)</dd><dt>Хранилище</dt><dd>SHR-1 · 3 × 6 ТБ · DEMO</dd><dt>DSM 7.4</dt><dd class="yellow">Совместимость не проверена · DEMO</dd></dl></div></div></section>
+<section id="compat" class="panel hidden">
+<div class="card"><h2>Предварительная проверка совместимости</h2><p>Проверка демонстрационная. Нет подтверждённой базы поддержки моделей, драйверов и версий DSM.</p>
+<label for="modelChoice">Профиль устройства</label><select id="modelChoice"><option value="DS925+">DS925+</option><option value="DS923+">DS923+</option><option value="DS3622xs+">DS3622xs+</option></select>
+<label for="dsmChoice">Целевая версия DSM</label><select id="dsmChoice"><option value="7.4">DSM 7.4</option><option value="7.3">DSM 7.3</option><option value="7.2">DSM 7.2</option></select>
+<div class="notice" id="compatResult" aria-live="polite">⚠ Статус: НЕ ПРОВЕРЕНО. Не используйте этот выбор для обновления рабочего NAS.</div>
+<p class="small">Данные не отправляются на сервер. Выбор модели не изменяет настройки устройства.</p>
+<button class="secondary" id="exportCompat">Скачать результат проверки (JSON)</button>
+</div></section>
+<section id="report" class="panel hidden"><div class="card"><h2>Демонстрационный отчёт</h2><p>Отчёт содержит только тестовые данные и не является результатом реального сканирования.</p><pre id="reportText"></pre><button class="secondary" id="exportReport">Скачать отчёт (JSON)</button></div></section>
+<footer>NAS Shell 0.11 Preview · DEMO по умолчанию · без запросов к NAS и системных операций</footer>
+</main></div>
+<script>
+"use strict";
+const sample={project:"NAS Shell",version:"0.11-preview",mode:"DEMO",hardwareSource:"DEMO · sample-not-detected",cpu:"Intel Core i5-12400 · DEMO",ram:"32 GB · DEMO",nic:"Realtek RTL8125 · DEMO",model:"DS925+ · DEMO",targetDsm:"7.4 · DEMO",compatibility:"unverified · DEMO",writesEnabled:false};
+const titles={home:["Обзор","Сводка источника диагностических данных и подтверждённости сведений."],wizard:["Мастер настройки","Пошаговая подготовка с проверками безопасности."],hardware:["Оборудование","Пример конфигурации для будущих тестов."],report:["Диагностика","Пример отчёта без конфиденциальных данных."],compat:["Совместимость","Проверка без опасных предположений."]};
+function show(view){for(const el of document.querySelectorAll("main section[id]"))el.classList.toggle("hidden",el.id!==view);for(const b of document.querySelectorAll("nav button"))b.classList.toggle("active",b.dataset.view===view);document.getElementById("heading").textContent=titles[view][0];document.getElementById("subtitle").textContent=titles[view][1];}
+document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));
+document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.goto)));
+let step=1;function renderStep(){for(let i=1;i<=3;i++){document.getElementById("wizard"+i).classList.toggle("hidden",i!==step);document.getElementById("step"+i).classList.toggle("current",i===step)}document.getElementById("back").disabled=step===1;document.getElementById("next").textContent=step===3?"Начать заново":"Продолжить →";if(step===3){const s=document.getElementById("scenario");document.getElementById("chosen").textContent="Выбран сценарий: "+s.options[s.selectedIndex].text+". Никакие изменения не выполнялись."}}
+document.getElementById("next").addEventListener("click",()=>{step=step===3?1:step+1;renderStep()});
+document.getElementById("back").addEventListener("click",()=>{if(step>1)step--;renderStep()});
+document.getElementById("reportText").textContent=JSON.stringify(sample,null,2);
+let importedHardware=null;
+const fileInput=document.getElementById("hardwareFile");
+function resetHardware(){importedHardware=null;fileInput.value="";const mode=document.getElementById("diagnosticSource").value;document.getElementById("hardwareSample").classList.toggle("hidden",mode!=="demo");document.getElementById("hardwareImported").classList.add("hidden");document.getElementById("hardwareImportStatus").textContent=mode==="demo"?"⚠ Режим DEMO. Ниже показан только пример.":"Выберите локальный JSON-файл.";if(window.NasShellSetOverviewData)window.NasShellSetOverviewData(mode,null);}
+function applyHardwareReport(data,sourceLabel){const keys=[["cpu","Процессор"],["ram","Оперативная память"],["nic","Сетевой адаптер"],["storage","Накопители"]];const list=document.getElementById("hardwareImportedList");list.replaceChildren();for(const [key,label] of keys){const value=data.hardware[key];const dt=document.createElement("dt");dt.textContent=label;const dd=document.createElement("dd");dd.textContent=value||"Не определено";list.append(dt,dd);}importedHardware=data;document.getElementById("hardwareReportSource").textContent="Источник: "+sourceLabel;document.getElementById("hardwareSample").classList.add("hidden");document.getElementById("hardwareImported").classList.remove("hidden");const mode=document.getElementById("diagnosticSource").value;if(window.NasShellSetOverviewData)window.NasShellSetOverviewData(mode,data,{validated:true});}
+window.NasShellApplyHardwareReport=applyHardwareReport;
+document.getElementById("clearHardware").addEventListener("click",()=>{document.getElementById("diagnosticSource").value="demo";if(window.NasShellSetDiagnosticSource)window.NasShellSetDiagnosticSource("demo");resetHardware();});
+fileInput.addEventListener("change",async event=>{
+ const file=event.target.files[0];if(!file)return;
+ const status=document.getElementById("hardwareImportStatus");
+ if(file.size>65536){resetHardware();status.textContent="Ошибка: файл больше 64 КБ.";return;}
+ try{
+ const data=JSON.parse(await file.text());
+ if(!data||typeof data!=="object"||Array.isArray(data)||data.schemaVersion!==1||data.kind!=="nas-shell-hardware"||!data.hardware||typeof data.hardware!=="object"||Array.isArray(data.hardware))throw Error("Неверный формат отчёта NAS Shell v1.");
+ const source=document.getElementById("diagnosticSource");source.value="file-import";if(window.NasShellSetDiagnosticSource)window.NasShellSetDiagnosticSource("file-import");
+ const keys=[["cpu","Процессор"],["ram","Оперативная память"],["nic","Сетевой адаптер"],["storage","Накопители"]];
+ for(const [key,label] of keys){const value=data.hardware[key];if(value!==undefined && (typeof value!=="string"||value.length>200))throw Error("Некорректное поле: "+key);}
+ applyHardwareReport(data,"локального JSON-файла");status.textContent="✓ Диагностический отчёт успешно загружен из файла.";
+ }catch(e){resetHardware();status.textContent="Ошибка импорта: "+e.message;}
+});
+function compatibilityResult(){return {mode:"demo",profile:document.getElementById("modelChoice").value,targetDsm:document.getElementById("dsmChoice").value,hardware:"sample-not-detected",status:"unverified",reasons:["Нет проверенной матрицы совместимости","Нет проверки драйверов на реальном оборудовании"],safeToUpgrade:false,writesEnabled:false}}
+function updateCompatibility(){const result=compatibilityResult();document.getElementById("compatResult").textContent="⚠ Статус: НЕ ПРОВЕРЕНО. "+result.profile+" / DSM "+result.targetDsm+". Не обновляйте рабочий NAS на основании этой демонстрации."}
+document.getElementById("modelChoice").addEventListener("change",updateCompatibility);
+document.getElementById("dsmChoice").addEventListener("change",updateCompatibility);
+document.getElementById("exportCompat").addEventListener("click",()=>download(compatibilityResult(),"nas-shell-compatibility-demo.json"));
+updateCompatibility();
+function download(data,name){const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+document.getElementById("exportReport").addEventListener("click",()=>download(sample,"nas-shell-demo-report.json"));
+document.getElementById("exportPlan").addEventListener("click",()=>download({...sample,scenario:document.getElementById("scenario").value,action:"none",status:"demo-only"},"nas-shell-demo-plan.json"));
+</script>
+<script type="module" src="./overview.mjs"></script>
+
+</body>
+</html>
